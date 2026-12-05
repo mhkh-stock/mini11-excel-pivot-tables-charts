@@ -55,6 +55,7 @@ It is SAMPLE demo data and changes no money total.
 | `src/checks.py` | Checks as code — 69 checks, all passing |
 | `requirements.txt` | Pinned Python dependency (`openpyxl==3.1.2`) |
 | `LICENSE` | Proprietary licence — public for viewing only |
+| `.gitignore` | Ignores local build artefacts (`*.db`) — never uploaded |
 
 ## Verified numbers
 
