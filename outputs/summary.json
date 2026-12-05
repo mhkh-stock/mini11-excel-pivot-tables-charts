@@ -22,10 +22,10 @@
     "LineChart: monthly trend",
     "PieChart: category share"
   ],
-  "checks_passed": 61,
+  "checks_passed": 69,
   "customers_ordering": 10,
   "grand_total_pkr": 346800,
-  "libreoffice_note": "LibreOffice headless recalculation 2026-11-11: every KPI and pivot-table value evaluates to the Python-computed numbers (grand total 346,800; all 10 tables; 3 charts present).",
+  "libreoffice_note": "LibreOffice headless recalculation 2026-11-11: every KPI and pivot-table value evaluates to the Python-computed numbers (grand total 346,800; all 10 tables; 3 charts present). Re-verified 2026-12-05 (review week): 35 recalc assertions, all 24 category x month cells included.",
   "libreoffice_recalc_verified": true,
   "monthly_sales_pkr": {
     "2026-01": 37100,

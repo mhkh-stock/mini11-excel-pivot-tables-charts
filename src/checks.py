@@ -60,6 +60,7 @@ bycat = defaultdict(int)
 bymonth = defaultdict(int)
 byprod = defaultdict(int)
 bywd = defaultdict(int)
+bycxm = defaultdict(int)
 order_tot = defaultdict(int)
 cust_orders = defaultdict(set)
 cust_spend = defaultdict(int)
@@ -68,6 +69,7 @@ for r in rows:
     bycat[r["category"]] += r["line_total"]
     bymonth[r["order_date"][:7]] += r["line_total"]
     byprod[r["product"]] += r["line_total"]
+    bycxm[(r["category"], r["order_date"][:7])] += r["line_total"]
     order_tot[r["order_id"]] += r["line_total"]
     cust_orders[r["customer"]].add(r["order_id"])
     cust_spend[r["customer"]] += r["line_total"]
@@ -282,5 +284,48 @@ check("summary.json exists and its grand total is 346,800",
       ["grand_total_pkr"] == 346800)
 check("README labels the data SAMPLE",
       "SAMPLE" in (ROOT / "README.md").read_text())
+
+# ------------------------------------------- regression pins (review 5 Dec)
+# Category x month matrix, verified independently from the CSV (the suite
+# used to check only that these cells were SUMIFS formulas, never their
+# values — e.g. Kitchen Jun 43,500, Furniture Apr 36,000).
+EXP_CXM = {"Kitchen": [3200, 25600, 14500, 12800, 6400, 43500],
+           "Furniture": [0, 8400, 4200, 36000, 26400, 30600],
+           "Electronics": [19500, 16000, 7000, 8500, 36500, 16500],
+           "Stationery": [14400, 0, 4800, 4800, 3600, 3600]}
+check("category x month cell values match the CSV (all 24 cells)",
+      {c: [bycxm[(c, m)] for m in sorted(EXP_MONTH)] for c in EXP_CAT}
+      == EXP_CXM)
+check("category share % matches README (Kitchen 30.57% top)",
+      {c: round(bycat[c] / 346800 * 100, 2) for c in bycat}
+      == {"Kitchen": 30.57, "Furniture": 30.45,
+          "Electronics": 29.99, "Stationery": 9.0})
+check("top 5 product values in README order",
+      [EXP_PROD[p] for p in EXP_TOP5]
+      == [72000, 58000, 51000, 48000, 35000])
+check("best weekday Thursday 87,700 / worst Tuesday 11,800",
+      max(EXP_WD, key=EXP_WD.get) == "Thursday"
+      and EXP_WD["Thursday"] == 87700
+      and min(EXP_WD, key=EXP_WD.get) == "Tuesday"
+      and EXP_WD["Tuesday"] == 11800)
+check("summary.json headline numbers match the CSV",
+      (lambda s: s["best_weekday"] == "Thursday"
+       and s["best_weekday_sales_pkr"] == 87700
+       and s["top_customer_aov"] == "Ayesha Khan"
+       and s["top_customer_aov_pkr"] == 14175.0
+       and s["category_share_pct"] == {"Electronics": 29.99,
+                                        "Furniture": 30.45,
+                                        "Kitchen": 30.57,
+                                        "Stationery": 9.0}
+       and s["checks_passed"] == 69)
+      (json.loads((ROOT / "outputs" / "summary.json").read_text())))
+check("no AVERAGEIFS formula anywhere (technique 5 divides SUMIFS/COUNTIFS)",
+      not any("AVERAGEIFS" in f.upper() for f in all_formulas))
+check(".gitignore excludes *.db with no un-ignore exception",
+      (ROOT / ".gitignore").exists()
+      and "*.db" in (ROOT / ".gitignore").read_text()
+      and not any(line.strip().startswith("!") and ".db" in line
+                  for line in (ROOT / ".gitignore").read_text().splitlines()))
+check("suite: at least 68 checks ran", PASSED >= 68)
 
 print(f"\n{PASSED} checks passed, 0 failed.")

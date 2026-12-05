@@ -9,7 +9,7 @@ The Excel companion to the SQL packs: the same shop as Mini #1, Mini #3
 and Mini #10 — 12 customers, 9 products, 32 orders, 52 order lines,
 Jan–Jun 2026, PKR 346,800 total — now taught as pivot tables. Ten
 techniques, each as a pivot-equivalent summary table built with live
-SUMIFS / COUNTIFS / AVERAGEIFS / LARGE formulas, plus three native
+SUMIFS / COUNTIFS / LARGE formulas, plus three native
 Excel charts and a step-by-step guide for building each real pivot
 in Excel.
 
@@ -52,8 +52,9 @@ It is SAMPLE demo data and changes no money total.
 | `data/README.md` | Data dictionary + totals |
 | `src/generate_data.py` | Regenerates the sample CSV (deterministic, same shop as Mini #10) |
 | `src/build_workbook.py` | Builds the workbook with live formulas + 3 native charts |
-| `src/checks.py` | Checks as code — 61 checks, all passing |
+| `src/checks.py` | Checks as code — 69 checks, all passing |
 | `requirements.txt` | Pinned Python dependency (`openpyxl==3.1.2`) |
+| `LICENSE` | Proprietary licence — public for viewing only |
 
 ## Verified numbers
 
@@ -67,7 +68,7 @@ It is SAMPLE demo data and changes no money total.
 | Best month / worst month | Jun 2026, PKR 94,200 / Mar 2026, PKR 30,500 |
 | Best weekday | Thursday, PKR 87,700 |
 | Top customer by average order | Ayesha Khan, PKR 14,175.00 |
-| Checks | 61 passing (`python3 src/checks.py`) + LibreOffice headless recalculation |
+| Checks | 69 passing (`python3 src/checks.py`) + LibreOffice headless recalculation |
 
 Verification: `python3 src/checks.py` (all checks pass) plus a
 LibreOffice headless recalculation of the workbook — every KPI and

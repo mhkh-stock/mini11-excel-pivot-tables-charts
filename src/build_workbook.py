@@ -2,7 +2,7 @@
 
 Sheets: Guide · Data (52 SAMPLE order lines) · OrderTotals (32 orders,
 each total a SUMIFS over Data) · Pivots (the 10 techniques, every cell
-a live SUMIFS / COUNTIFS / AVERAGEIFS / LARGE / INDEX+MATCH formula)
+a live SUMIFS / COUNTIFS / LARGE / INDEX+MATCH formula)
 · Charts (3 native openpyxl charts fed by the Pivots tables).
 
 Honest limit, stated in the README and the Guide sheet: openpyxl
@@ -84,7 +84,7 @@ guide_rows = [
     ("OrderTotals", "One row per order; each order total is a SUMIFS over Data. "
      "Techniques 5 and 6 read this sheet so they count ORDERS, not lines."),
     ("Pivots", "All 10 techniques as pivot-equivalent summary tables. Every "
-     "value cell is a live SUMIFS / COUNTIFS / AVERAGEIFS / LARGE formula."),
+     "value cell is a live SUMIFS / COUNTIFS / LARGE formula."),
     ("Charts", "3 native Excel charts fed by the Pivots tables: category bar, "
      "monthly line, category-share pie."),
     ("Real pivots", "openpyxl cannot create native pivot tables — that is an "
