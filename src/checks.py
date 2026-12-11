@@ -183,7 +183,7 @@ check("(4) Top 5 sales are LARGE formulas over the all-products table",
           f"=LARGE($J$15:$J$22,G{5 + j})" for j in range(5)))
 check("(4) Top 5 names are INDEX+MATCH formulas",
       all(pv.cell(row=5 + j, column=8).value ==
-          f"=INDEX($I$15:$I$22,MATCH(I{5 + j},$J$15:$J$22,0))"
+          f"=INDEX($I$15:$I$22,MATCH(LARGE($K$15:$K$22,G{5 + j}),$K$15:$K$22,0))"
           for j in range(5)))
 check("all-products table: 8 SUMIFS formulas",
       all(pv.cell(row=15 + j, column=10).value ==
@@ -203,22 +203,22 @@ check("(5) AOV table: COUNTIFS orders + SUMIFS spend + division",
           f"=COUNTIFS(OrderTotals!$C$2:$C$33,$A{23 + j})"
           and pv.cell(row=23 + j, column=3).value ==
           f"=SUMIFS(OrderTotals!$E$2:$E$33,OrderTotals!$C$2:$C$33,$A{23 + j})"
-          and pv.cell(row=23 + j, column=4).value == f"=C{23 + j}/B{23 + j}"
+          and pv.cell(row=23 + j, column=4).value == f"=IF(B{23 + j}=0,0,C{23 + j}/B{23 + j})"
           for j in range(10)))
 check("(5) AOV total row: 32 orders, PKR 346,800, AOV = total/orders",
       pv["B33"].value == "=SUM(B23:B32)"
       and pv["C33"].value == "=SUM(C23:C32)"
-      and pv["D33"].value == "=C33/B33")
+      and pv["D33"].value == "=IF(B33=0,0,C33/B33)")
 check("(6) payment table: 5 COUNTIFS formulas over OrderTotals",
       all(pv.cell(row=23 + j, column=7).value ==
           f"=COUNTIFS(OrderTotals!$D$2:$D$33,$F{23 + j})" for j in range(5)))
 check("(6) payment share formulas divide by the total row",
-      all(pv.cell(row=23 + j, column=8).value == f"=G{23 + j}/$G$28"
+      all(pv.cell(row=23 + j, column=8).value == f"=IF($G$28=0,0,G{23 + j}/$G$28)"
           for j in range(5)))
 check("(7) share table: 4 SUMIFS + share-of-total formulas",
       all(pv.cell(row=27 + j, column=11).value ==
           f"=SUMIFS({D},Data!$H$2:$H$53,$J{27 + j})"
-          and pv.cell(row=27 + j, column=12).value == f"=K{27 + j}/$K$31"
+          and pv.cell(row=27 + j, column=12).value == f"=IF($K$31=0,0,K{27 + j}/$K$31)"
           for j in range(4)))
 check("(8) running total: first month = sales, rest accumulate",
       pv["C37"].value == "=B37"
@@ -240,7 +240,7 @@ check("(10) best/worst use INDEX+MATCH on MAX/MIN of the month table",
 check("KPI block: grand total, orders, AOV, best month, top category",
       pv["B47"].value == "=SUM(Data!$K$2:$K$53)"
       and pv["B48"].value == "=COUNTA(OrderTotals!$A$2:$A$33)"
-      and pv["B49"].value == "=B47/B48"
+      and pv["B49"].value == "=IF(B48=0,0,B47/B48)"
       and pv["B50"].value == "=INDEX(D5:D10,MATCH(MAX(E5:E10),E5:E10,0))"
       and pv["B51"].value == "=INDEX(A5:A8,MATCH(MAX(B5:B8),B5:B8,0))")
 
@@ -317,7 +317,7 @@ check("summary.json headline numbers match the CSV",
                                         "Furniture": 30.45,
                                         "Kitchen": 30.57,
                                         "Stationery": 9.0}
-       and s["checks_passed"] == 69)
+       and s["checks_passed"] == 71)
       (json.loads((ROOT / "outputs" / "summary.json").read_text())))
 check("no AVERAGEIFS formula anywhere (technique 5 divides SUMIFS/COUNTIFS)",
       not any("AVERAGEIFS" in f.upper() for f in all_formulas))
@@ -326,6 +326,14 @@ check(".gitignore excludes *.db with no un-ignore exception",
       and "*.db" in (ROOT / ".gitignore").read_text()
       and not any(line.strip().startswith("!") and ".db" in line
                   for line in (ROOT / ".gitignore").read_text().splitlines()))
-check("suite: at least 68 checks ran", PASSED >= 68)
+_builder = (ROOT / "src" / "build_workbook.py").read_text()
+check("builder derives group lists (no hardcoded sample groups)",
+      "CATEGORIES = [\"Kitchen\"" not in _builder
+      and "assert GRAND == 346800" not in _builder
+      and "_by_total" in _builder)
+check("Top 5 rank-score helper breaks revenue ties",
+      all(pv.cell(row=15 + j, column=11).value
+          == f"=J{15 + j}-ROW()/1000000000" for j in range(8)))
+check("suite: at least 70 checks ran", PASSED >= 70)
 
 print(f"\n{PASSED} checks passed, 0 failed.")

@@ -22,7 +22,7 @@
     "LineChart: monthly trend",
     "PieChart: category share"
   ],
-  "checks_passed": 69,
+  "checks_passed": 71,
   "customers_ordering": 10,
   "grand_total_pkr": 346800,
   "libreoffice_note": "LibreOffice headless recalculation 2026-11-11: every KPI and pivot-table value evaluates to the Python-computed numbers (grand total 346,800; all 10 tables; 3 charts present). Re-verified 2026-12-05 (review week): 35 recalc assertions, all 24 category x month cells included.",
@@ -38,7 +38,8 @@
   "notes": [
     "payment_method is a SAMPLE attribute added for this pack only (deterministic cycle by order_id); it is not in Mini #1/#3/#10 and changes no money total.",
     "No post-2007 Excel function is used (no AGGREGATE/MINIFS/MAXIFS/XLOOKUP), so no _xlfn. prefix is needed.",
-    "openpyxl cannot create native pivot tables; the workbook teaches each technique as a live-formula summary table and pivot_guide.md gives the real-pivot build."
+    "openpyxl cannot create native pivot tables; the workbook teaches each technique as a live-formula summary table and pivot_guide.md gives the real-pivot build.",
+    "Group lists and table sizes are derived from the CSV; months form a spine so a zero-sales month shows as 0."
   ],
   "order_lines": 52,
   "orders": 32,
